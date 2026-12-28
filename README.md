@@ -210,3 +210,9 @@ Karena demo (Neon) dan produksi (VPS) memakai skema PostgreSQL yang sama persis,
 | **Nama** | **Saiful Anwar** |
 | **Telepon / WhatsApp** | [085647166877](https://wa.me/6285647166877) |
 | **Email** | [saiful.coder@gmail.com](mailto:saiful.coder@gmail.com) |
+
+---
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah **Apache License 2.0**. Lihat file [LICENSE](LICENSE) untuk detail lengkap.

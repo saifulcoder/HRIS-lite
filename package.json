@@ -5,6 +5,7 @@
     "name": "Saiful Anwar",
     "email": "saiful.coder@gmail.com"
   },
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "engines": {

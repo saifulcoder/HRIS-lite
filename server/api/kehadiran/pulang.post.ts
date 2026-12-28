@@ -2,7 +2,8 @@ import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
-import { formatTimeHHmm, getJakartaDateString, getJakartaTimeString } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { formatTimeHHmm, getServerDateString, getServerTimeString } from '../../utils/time'
 
 const clockOutSchema = z.object({
   lat: z.number().finite().min(-90).max(90),
@@ -22,9 +23,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = requireDb()
+  const settings = await getAppSettings(db)
   const now = new Date()
-  const dateWib = getJakartaDateString(now)
-  const timeFull = getJakartaTimeString(now, true)
+  const dateStr = getServerDateString(settings.zona_waktu, now)
+  const timeFull = getServerTimeString(settings.zona_waktu, now, true)
 
   const [existing] = await db
     .select()
@@ -32,7 +34,7 @@ export default defineEventHandler(async (event) => {
     .where(
       and(
         eq(schema.kehadiran.pegawaiId, user.pegawaiId),
-        eq(schema.kehadiran.tanggal, dateWib),
+        eq(schema.kehadiran.tanggal, dateStr),
       ),
     )
     .limit(1)
@@ -75,5 +77,6 @@ export default defineEventHandler(async (event) => {
       jamMasuk: formatTimeHHmm(updated!.jamMasuk),
       jamPulang: formatTimeHHmm(updated!.jamPulang),
     },
+    zonaWaktu: settings.zona_waktu,
   }
 })

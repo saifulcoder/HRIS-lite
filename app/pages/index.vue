@@ -23,6 +23,7 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '~/utils/format'
+import { getIanaTimeZone, normalizeZonaWaktu } from '../../shared/utils/timezone'
 
 const { user } = useUserSession()
 const isOnline = useOnline()
@@ -55,9 +56,14 @@ onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
 })
 
-const currentTimeWib = computed(() =>
+const activeZona = computed(() =>
+  normalizeZonaWaktu(attendance.value?.settings?.zona_waktu || health.value?.zonaWaktu),
+)
+const activeIana = computed(() => getIanaTimeZone(activeZona.value))
+
+const currentTimeServer = computed(() =>
   new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
+    timeZone: activeIana.value,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -65,9 +71,9 @@ const currentTimeWib = computed(() =>
   }).format(now.value).replace(/\./g, ':'),
 )
 
-const currentDateWib = computed(() =>
+const currentDateServer = computed(() =>
   new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
+    timeZone: activeIana.value,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -168,7 +174,7 @@ async function handleClock(type: 'masuk' | 'pulang') {
 
       <div class="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
         <CalendarDays class="h-4 w-4" />
-        <span>{{ currentDateWib }}</span>
+        <span>{{ currentDateServer }}</span>
       </div>
     </div>
 
@@ -193,13 +199,13 @@ async function handleClock(type: 'masuk' | 'pulang') {
         <div class="flex items-start justify-between gap-4">
           <div>
             <p class="text-xs font-medium uppercase tracking-wider text-primary-foreground/80">
-              Waktu Saat Ini (WIB)
+              Waktu Saat Ini ({{ activeZona }})
             </p>
             <p class="mt-1 text-4xl font-bold tabular-nums tracking-tight">
-              {{ currentTimeWib }}
+              {{ currentTimeServer }}
             </p>
             <p class="mt-1 text-xs text-primary-foreground/85 sm:hidden">
-              {{ currentDateWib }}
+              {{ currentDateServer }}
             </p>
           </div>
           <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
@@ -209,6 +215,9 @@ async function handleClock(type: 'masuk' | 'pulang') {
         <div v-if="attendance?.settings" class="mt-4 flex flex-wrap items-center gap-2 text-xs text-primary-foreground/90">
           <span class="rounded-full bg-white/15 px-2.5 py-0.5">
             Jam kerja {{ attendance.settings.jam_masuk }}–{{ attendance.settings.jam_pulang }}
+          </span>
+          <span class="rounded-full bg-white/15 px-2.5 py-0.5">
+            Zona {{ activeZona }}
           </span>
           <span class="rounded-full bg-white/15 px-2.5 py-0.5">
             Radius kantor {{ attendance.settings.kantor_radius_meter }} m
@@ -306,7 +315,7 @@ async function handleClock(type: 'masuk' | 'pulang') {
         <div class="flex items-center gap-2 text-xs text-muted-foreground">
           <MapPin class="h-3.5 w-3.5 shrink-0 text-primary" />
           <span>
-            Jam memakai server WIB dan lokasi GPS dicatat otomatis. Absen di luar radius kantor tetap diizinkan dengan penanda khusus.
+            Jam memakai server {{ activeZona }} dan lokasi GPS dicatat otomatis. Absen di luar radius kantor tetap diizinkan dengan penanda khusus.
           </span>
         </div>
       </CardContent>

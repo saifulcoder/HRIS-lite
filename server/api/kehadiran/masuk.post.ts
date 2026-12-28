@@ -6,8 +6,8 @@ import { determineAttendanceStatus, getAppSettings } from '../../utils/settings'
 import {
   calculateDistanceMeters,
   formatTimeHHmm,
-  getJakartaDateString,
-  getJakartaTimeString,
+  getServerDateString,
+  getServerTimeString,
 } from '../../utils/time'
 
 const clockInSchema = z.object({
@@ -28,9 +28,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = requireDb()
+  const settings = await getAppSettings(db)
   const now = new Date()
-  const dateWib = getJakartaDateString(now)
-  const timeFull = getJakartaTimeString(now, true)
+  const dateStr = getServerDateString(settings.zona_waktu, now)
+  const timeFull = getServerTimeString(settings.zona_waktu, now, true)
   const timeShort = timeFull.slice(0, 5)
 
   const [existing] = await db
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
     .where(
       and(
         eq(schema.kehadiran.pegawaiId, user.pegawaiId),
-        eq(schema.kehadiran.tanggal, dateWib),
+        eq(schema.kehadiran.tanggal, dateStr),
       ),
     )
     .limit(1)
@@ -58,7 +59,6 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const settings = await getAppSettings(db)
   const jarakMeter = calculateDistanceMeters(
     parsed.data.lat,
     parsed.data.lng,
@@ -72,7 +72,7 @@ export default defineEventHandler(async (event) => {
     .insert(schema.kehadiran)
     .values({
       pegawaiId: user.pegawaiId,
-      tanggal: dateWib,
+      tanggal: dateStr,
       jamMasuk: timeFull,
       lat: parsed.data.lat,
       lng: parsed.data.lng,
@@ -105,5 +105,6 @@ export default defineEventHandler(async (event) => {
     jarakMeter,
     diLuarRadius,
     radiusKantor: settings.kantor_radius_meter,
+    zonaWaktu: settings.zona_waktu,
   }
 })

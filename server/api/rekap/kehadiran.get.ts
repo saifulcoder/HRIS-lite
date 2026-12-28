@@ -5,7 +5,7 @@ import { requireAuthUser } from '../../utils/auth'
 import { calculateOvertimePay } from '../../utils/overtime'
 import { getWorkingDaysInMonth, summarizeAttendanceForEmployee } from '../../utils/payroll'
 import { getAppSettings } from '../../utils/settings'
-import { getJakartaDateString, getJakartaMonthString, getMonthDateRange } from '../../utils/time'
+import { getMonthDateRange, getServerDateString, getServerMonthString } from '../../utils/time'
 
 const querySchema = z.object({
   bulan: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
@@ -21,19 +21,19 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const bulan = parsed.data.bulan || getJakartaMonthString()
+  const db = requireDb()
+  const settings = await getAppSettings(db)
+
+  const bulan = parsed.data.bulan || getServerMonthString(settings.zona_waktu)
   const { start, end } = getMonthDateRange(bulan)
-  const todayWib = getJakartaDateString()
-  const currentMonth = todayWib.slice(0, 7)
+  const todayStr = getServerDateString(settings.zona_waktu)
+  const currentMonth = todayStr.slice(0, 7)
 
   const maxDateExclusive = bulan === currentMonth
-    ? todayWib
+    ? todayStr
     : bulan > currentMonth
       ? start
       : undefined
-
-  const db = requireDb()
-  const settings = await getAppSettings(db)
 
   const holidays = await db
     .select()

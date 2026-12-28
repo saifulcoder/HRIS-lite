@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
 import { getLeaveUsageByEmployee } from '../../utils/leave'
-import { getJakartaYear } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { getServerYear } from '../../utils/time'
 
 const querySchema = z.object({
   status: z.enum(['menunggu', 'disetujui', 'ditolak']).optional(),
@@ -54,7 +55,8 @@ export default defineEventHandler(async (event) => {
     ? await query.where(and(...conditions)).orderBy(desc(schema.izin.createdAt))
     : await query.orderBy(desc(schema.izin.createdAt))
 
-  const year = getJakartaYear()
+  const settings = await getAppSettings(db)
+  const year = getServerYear(settings.zona_waktu)
   const [me] = await db
     .select({ jatahCuti: schema.pegawai.jatahCuti })
     .from(schema.pegawai)

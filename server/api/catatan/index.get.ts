@@ -2,7 +2,8 @@ import { and, desc, eq, gte, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
-import { getJakartaMonthString, getMonthDateRange } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { getMonthDateRange, getServerMonthString } from '../../utils/time'
 
 const querySchema = z.object({
   bulan: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
@@ -20,8 +21,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const bulan = parsed.data.bulan || getJakartaMonthString()
   const db = requireDb()
+  const settings = await getAppSettings(db)
+  const bulan = parsed.data.bulan || getServerMonthString(settings.zona_waktu)
   const conditions = []
 
   if (user.role === 'pemilik') {
@@ -58,5 +60,5 @@ export default defineEventHandler(async (event) => {
     ? await query.where(and(...conditions)).orderBy(desc(schema.catatan.tanggal), desc(schema.catatan.dibuatPada))
     : await query.orderBy(desc(schema.catatan.tanggal), desc(schema.catatan.dibuatPada))
 
-  return { bulan, items }
+  return { bulan, zonaWaktu: settings.zona_waktu, items }
 })

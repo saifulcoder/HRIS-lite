@@ -2,7 +2,8 @@ import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
-import { formatTimeHHmm, getJakartaDateString, timeToMinutes } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { formatTimeHHmm, getServerDateString, timeToMinutes } from '../../utils/time'
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/
 const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
@@ -43,14 +44,14 @@ export default defineEventHandler(async (event) => {
   }
 
   const { tanggal, masukBaru, pulangBaru, alasan } = parsed.data
-  if (tanggal > getJakartaDateString()) {
+  const db = requireDb()
+  const settings = await getAppSettings(db)
+  if (tanggal > getServerDateString(settings.zona_waktu)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Tidak dapat mengajukan koreksi absen untuk tanggal mendatang.',
     })
   }
-
-  const db = requireDb()
 
   const [pending] = await db
     .select({ id: schema.koreksiAbsen.id })

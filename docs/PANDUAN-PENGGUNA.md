@@ -68,7 +68,7 @@ Buka menu **Pengaturan**:
 
 ![Halaman Pengaturan](screenshots/10-pengaturan.png)
 
-1. Isi **Nama Usaha / Tim**, **Jam Masuk**, **Jam Pulang**, dan **Toleransi Keterlambatan (menit)**.
+1. Isi **Nama Usaha / Tim**, pilih **Zona Waktu Server** (**WIB**, **WITA**, atau **WIT** beserta pratinjau jam langsung), lalu atur **Jam Masuk**, **Jam Pulang**, dan **Toleransi Keterlambatan (menit)**.
 2. Pada bagian **Lokasi & Radius Kantor (GPS)**, saat berada di kantor klik **Ambil Lokasi GPS Saat Ini**, tentukan radius (misal `150` meter), lalu klik **Simpan Pengaturan**.
 3. Pilih mode perhitungan lembur:
    - **Rumus 1/173 Upah** (jam ke-1 `1,5×`, jam berikutnya `2×` upah/jam).

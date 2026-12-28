@@ -4,7 +4,7 @@ import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
 import { buildWhatsappSlipText, getWorkingDaysInMonth, summarizeAttendanceForEmployee } from '../../utils/payroll'
 import { getAppSettings } from '../../utils/settings'
-import { getJakartaDateString, getJakartaMonthString, getMonthDateRange } from '../../utils/time'
+import { getMonthDateRange, getServerDateString, getServerMonthString } from '../../utils/time'
 
 const querySchema = z.object({
   periode: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
@@ -20,14 +20,14 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const periode = parsed.data.periode || getJakartaMonthString()
-  const { start, end } = getMonthDateRange(periode)
-  const todayWib = getJakartaDateString()
-  const currentMonth = todayWib.slice(0, 7)
-  const maxDateExclusive = periode === currentMonth ? todayWib : periode > currentMonth ? start : undefined
-
   const db = requireDb()
   const settings = await getAppSettings(db)
+
+  const periode = parsed.data.periode || getServerMonthString(settings.zona_waktu)
+  const { start, end } = getMonthDateRange(periode)
+  const todayStr = getServerDateString(settings.zona_waktu)
+  const currentMonth = todayStr.slice(0, 7)
+  const maxDateExclusive = periode === currentMonth ? todayStr : periode > currentMonth ? start : undefined
 
   const conditions = [eq(schema.gaji.periode, periode)]
   if (user.role !== 'pemilik') {

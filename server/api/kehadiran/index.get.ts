@@ -2,7 +2,8 @@ import { and, desc, eq, gte, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
-import { formatTimeHHmm, getJakartaMonthString, getMonthDateRange } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { formatTimeHHmm, getMonthDateRange, getServerMonthString } from '../../utils/time'
 
 const querySchema = z.object({
   bulan: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
@@ -19,9 +20,10 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const bulan = parsed.data.bulan || getJakartaMonthString()
-  const { start, end } = getMonthDateRange(bulan)
   const db = requireDb()
+  const settings = await getAppSettings(db)
+  const bulan = parsed.data.bulan || getServerMonthString(settings.zona_waktu)
+  const { start, end } = getMonthDateRange(bulan)
 
   const conditions = [
     gte(schema.kehadiran.tanggal, start),

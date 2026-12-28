@@ -2,12 +2,14 @@ import { asc, desc, eq } from 'drizzle-orm'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
 import { getLeaveUsageByEmployee } from '../../utils/leave'
-import { getJakartaYear } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { getServerYear } from '../../utils/time'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuthUser(event)
   const db = requireDb()
-  const year = getJakartaYear()
+  const settings = await getAppSettings(db)
+  const year = getServerYear(settings.zona_waktu)
 
   const rows = user.role === 'pemilik'
     ? await db

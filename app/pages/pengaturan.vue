@@ -12,6 +12,8 @@ import {
   Trash2,
 } from 'lucide-vue-next'
 import { formatTanggalId, getApiErrorMessage, getCurrentPositionAsync } from '~/utils/format'
+import type { ZonaWaktuCode } from '../../shared/utils/timezone'
+import { getIanaTimeZone, ZONA_WAKTU_OPTIONS } from '../../shared/utils/timezone'
 
 definePageMeta({
   requiresPemilik: true,
@@ -23,6 +25,7 @@ const { data, error, refresh } = await useFetch('/api/pengaturan', {
 
 const form = reactive({
   nama_perusahaan: 'HRIS Lite',
+  zona_waktu: 'WIB' as ZonaWaktuCode,
   jam_masuk: '08:00',
   jam_pulang: '17:00',
   toleransi_telat_menit: 15,
@@ -31,6 +34,30 @@ const form = reactive({
   kantor_radius_meter: 150,
   tarif_lembur_mode: 'rumus_173' as 'rumus_173' | 'flat',
   tarif_lembur_per_jam: 25000,
+})
+
+const nowPreview = ref(new Date())
+let previewTimer: ReturnType<typeof setInterval> | null = null
+
+onMounted(() => {
+  previewTimer = setInterval(() => {
+    nowPreview.value = new Date()
+  }, 1000)
+})
+
+onBeforeUnmount(() => {
+  if (previewTimer) clearInterval(previewTimer)
+})
+
+const previewTimeServer = computed(() => {
+  const hhmmss = new Intl.DateTimeFormat('id-ID', {
+    timeZone: getIanaTimeZone(form.zona_waktu),
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(nowPreview.value).replace(/\./g, ':')
+  return `${hhmmss} ${form.zona_waktu}`
 })
 
 watchEffect(() => {
@@ -171,6 +198,26 @@ async function deleteLibur(tanggal: string) {
           <div class="space-y-1.5 sm:col-span-2">
             <Label for="nama_perusahaan">Nama Usaha / Tim</Label>
             <Input id="nama_perusahaan" v-model="form.nama_perusahaan" required />
+          </div>
+          <div class="space-y-1.5 sm:col-span-2">
+            <Label for="zona_waktu">Zona Waktu Server</Label>
+            <select
+              id="zona_waktu"
+              v-model="form.zona_waktu"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option
+                v-for="opt in ZONA_WAKTU_OPTIONS"
+                :key="opt.code"
+                :value="opt.code"
+              >
+                {{ opt.label }}
+              </option>
+            </select>
+            <p class="text-xs text-muted-foreground">
+              Pratinjau jam server saat ini:
+              <strong class="tabular-nums text-foreground">{{ previewTimeServer }}</strong>
+            </p>
           </div>
           <div class="space-y-1.5">
             <Label for="jam_masuk">Jam Masuk</Label>

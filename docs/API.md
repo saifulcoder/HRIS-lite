@@ -19,13 +19,17 @@ Semua endpoint berada di server Nuxt (`server/api/**` dan `server/routes/**`). B
 | `GET` | `/auth/google` | Publik | Memulai & menyelesaikan login Google OAuth (whitelist `pegawai.email` & `aktif = true`). |
 | `POST` | `/api/auth/logout` | Login | Menghapus sesi login aktif. |
 | `POST` | `/api/auth/dev-login` | Dev only | Login cepat preview lokal. Hanya aktif jika `import.meta.dev && NUXT_DEV_AUTH=true`; otomatis `404` di produksi. |
-| `GET` | `/api/health` | Publik | Status server, tanggal/jam WIB, dan status koneksi DB (`connected` / `not_configured` / `error`). |
+| `GET` | `/api/health` | Publik | Status server, zona waktu aktif (`WIB`/`WITA`/`WIT`), tanggal/jam server, dan status koneksi DB (`connected` / `not_configured` / `error`). |
 
 Contoh respons `GET /api/health`:
 
 ```json
 {
   "status": "ok",
+  "zonaWaktu": "WIB",
+  "timeZone": "Asia/Jakarta",
+  "date": "2026-12-28",
+  "time": "08:12",
   "dateWib": "2026-12-28",
   "timeWib": "08:12",
   "db": "connected"
@@ -38,7 +42,7 @@ Contoh respons `GET /api/health`:
 
 | Method | Path | Akses | Keterangan |
 | --- | --- | --- | --- |
-| `GET` | `/api/pengaturan` | Login | Membaca konfigurasi nama usaha, jam kerja, toleransi telat, titik & radius GPS kantor, serta tarif lembur. |
+| `GET` | `/api/pengaturan` | Login | Membaca konfigurasi nama usaha, zona waktu server (`WIB`/`WITA`/`WIT`), jam kerja, toleransi telat, titik & radius GPS kantor, serta tarif lembur. |
 | `PUT` | `/api/pengaturan` | Pemilik | Memperbarui seluruh kunci pengaturan dalam satu transaksi. |
 | `GET` | `/api/libur?tahun=2026` | Login | Daftar hari libur (mendukung query `tahun=YYYY` atau `bulan=YYYY-MM`). |
 | `POST` | `/api/libur` | Pemilik | Tambah/perbarui hari libur (`{ tanggal, keterangan }`). |

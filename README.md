@@ -16,7 +16,7 @@
 
 ## Fitur Utama
 
-- **Absensi GPS Berbasis Jam Server (WIB):** Tombol Absen Masuk & Pulang mencatat waktu server (`Asia/Jakarta`) dan jarak Haversine ke kantor. Absen di luar radius tetap diperbolehkan dengan penanda khusus (`Luar Radius · XX m`).
+- **Absensi GPS Berbasis Jam Server (WIB / WITA / WIT):** Tombol Absen Masuk & Pulang mencatat waktu server sesuai zona waktu yang diatur (`WIB`, `WITA`, atau `WIT`) dan jarak Haversine ke kantor. Absen di luar radius tetap diperbolehkan dengan penanda khusus (`Luar Radius · XX m`).
 - **Biodata Pegawai:** Kelola nama, email login Google, peran, NIK, HP, alamat, jabatan, tanggal masuk, gaji pokok, jatah cuti tahunan, kontak darurat, dan status aktif.
 - **Izin, Sakit & Cuti:** Validasi bentrok tanggal dan sisa cuti otomatis; saat disetujui langsung mengisi rekap kehadiran dalam transaksi database.
 - **Koreksi Absen:** Usulan jam masuk/pulang untuk yang lupa absen; jam lama tetap tersimpan sebagai riwayat saat pengajuan disetujui.

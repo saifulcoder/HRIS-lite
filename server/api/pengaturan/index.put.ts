@@ -7,6 +7,7 @@ const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
 const updateSettingsSchema = z.object({
   nama_perusahaan: z.string().trim().min(1, 'Nama perusahaan wajib diisi.').max(100),
+  zona_waktu: z.enum(['WIB', 'WITA', 'WIT']).default('WIB'),
   jam_masuk: z.string().regex(timeRegex, 'Format jam masuk harus HH:mm.'),
   jam_pulang: z.string().regex(timeRegex, 'Format jam pulang harus HH:mm.'),
   toleransi_telat_menit: z.coerce.number().int().min(0).max(180),

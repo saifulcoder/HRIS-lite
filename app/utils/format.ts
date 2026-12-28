@@ -1,3 +1,6 @@
+import type { ZonaWaktuCode } from '../../shared/utils/timezone'
+import { getIanaTimeZone, normalizeZonaWaktu } from '../../shared/utils/timezone'
+
 export function formatRupiah(amount: number | string | null | undefined): string {
   const value = Number(amount ?? 0)
   return new Intl.NumberFormat('id-ID', {
@@ -5,6 +8,15 @@ export function formatRupiah(amount: number | string | null | undefined): string
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(Number.isFinite(value) ? value : 0)
+}
+
+export function getTodayDateString(zonaWaktu: ZonaWaktuCode = 'WIB', date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: getIanaTimeZone(zonaWaktu),
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
 }
 
 export function formatTanggalId(dateStr: string | null | undefined, withWeekday = false): string {
@@ -26,17 +38,25 @@ export function formatJam(timeStr: string | null | undefined): string {
   return timeStr.slice(0, 5)
 }
 
-export function formatWaktuWib(isoOrDate: string | Date | null | undefined): string {
+export function formatWaktu(
+  isoOrDate: string | Date | null | undefined,
+  zonaWaktu: string | null | undefined = 'WIB',
+): string {
   if (!isoOrDate) return '-'
   const dt = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate
   if (Number.isNaN(dt.getTime())) return '-'
+  const zona = normalizeZonaWaktu(zonaWaktu)
   const hhmm = new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
+    timeZone: getIanaTimeZone(zona),
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).format(dt).replace(/\./g, ':')
-  return `${hhmm} WIB`
+  return `${hhmm} ${zona}`
+}
+
+export function formatWaktuWib(isoOrDate: string | Date | null | undefined): string {
+  return formatWaktu(isoOrDate, 'WIB')
 }
 
 export function formatPeriodeId(periode: string): string {

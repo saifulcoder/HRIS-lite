@@ -7,7 +7,7 @@ import {
   Send,
   Trash2,
 } from 'lucide-vue-next'
-import { formatTanggalId, formatWaktuWib, getApiErrorMessage } from '~/utils/format'
+import { formatTanggalId, formatWaktu, getApiErrorMessage } from '~/utils/format'
 
 const { user } = useUserSession()
 const isPemilik = computed(() => user.value?.role === 'pemilik')
@@ -256,7 +256,7 @@ async function deleteCatatan(id: string) {
                   </Badge>
                 </div>
                 <p class="text-[11px] text-muted-foreground">
-                  Dicatat pukul {{ formatWaktuWib(item.dibuatPada) }}
+                  Dicatat pukul {{ formatWaktu(item.dibuatPada, data?.zonaWaktu) }}
                 </p>
               </div>
 

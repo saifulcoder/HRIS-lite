@@ -108,7 +108,7 @@ Satu aplikasi Nuxt 4 berisi tampilan PWA (`shadcn-vue`) dan API server route. Ha
 - **Browser tidak boleh mengakses database langsung.** Semua lewat server route Nuxt dengan `DATABASE_URL` tersimpan di `.env` / env host.
 - **Login:** akun Google dengan `nuxt-auth-utils`; hanya email yang ada di tabel `pegawai` dan berstatus `aktif = true` yang bisa masuk.
 - **Hak akses:** server mengambil `pegawaiId` dan `role` dari sesi terenkripsi, bukan dari kiriman browser.
-- **Zona waktu:** seluruh tanggal (`YYYY-MM-DD`) dan jam (`HH:mm`) dihitung di server memakai zona `Asia/Jakarta`.
+- **Zona waktu:** seluruh tanggal (`YYYY-MM-DD`) dan jam (`HH:mm`) dihitung di server sesuai pengaturan `zona_waktu` (**WIB** `Asia/Jakarta`, **WITA** `Asia/Makassar`, atau **WIT** `Asia/Jayapura`).
 - **Lembur:** tarif per jam disimpan di tabel `pengaturan`. Acuan resminya 1/173 upah sebulan, jam pertama 1,5× dan berikutnya 2× pada hari kerja.
 - **Offline:** tampilan PWA tetap terbuka, tetapi absen butuh internet agar jamnya memakai jam server.
 

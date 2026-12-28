@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
 import { calculateOvertimeHours } from '../../utils/overtime'
-import { formatTimeHHmm, getJakartaDateString, timeToMinutes } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { formatTimeHHmm, getServerDateString, timeToMinutes } from '../../utils/time'
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/
 const timeRegex = /^(?:[01]\d|2[0-3]):[0-5]\d$/
@@ -36,7 +37,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const { tanggal, mulai, selesai, pekerjaan } = parsed.data
-  if (tanggal > getJakartaDateString()) {
+  const db = requireDb()
+  const settings = await getAppSettings(db)
+  if (tanggal > getServerDateString(settings.zona_waktu)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Tidak dapat mengajukan lembur untuk tanggal mendatang.',
@@ -45,7 +48,6 @@ export default defineEventHandler(async (event) => {
 
   const mulaiFull = `${mulai}:00`
   const selesaiFull = `${selesai}:00`
-  const db = requireDb()
 
   const [overlap] = await db
     .select({ id: schema.lembur.id })

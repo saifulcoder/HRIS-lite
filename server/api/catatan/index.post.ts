@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { requireDb, schema } from '../../database'
 import { requireAuthUser } from '../../utils/auth'
-import { getJakartaDateString } from '../../utils/time'
+import { getAppSettings } from '../../utils/settings'
+import { getServerDateString } from '../../utils/time'
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/
 
@@ -21,16 +22,16 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const todayWib = getJakartaDateString()
-  const tanggal = parsed.data.tanggal || todayWib
-  if (tanggal > todayWib) {
+  const db = requireDb()
+  const settings = await getAppSettings(db)
+  const today = getServerDateString(settings.zona_waktu)
+  const tanggal = parsed.data.tanggal || today
+  if (tanggal > today) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Tidak dapat menulis catatan untuk tanggal mendatang.',
     })
   }
-
-  const db = requireDb()
   const [created] = await db
     .insert(schema.catatan)
     .values({
